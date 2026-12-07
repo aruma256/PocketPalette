@@ -4,8 +4,8 @@ PocketPalette is a **client-side only** Minecraft mod that brings LotTweaks' Ite
 
 Fabric と NeoForge の 2 つの mod loader に対応している。リポジトリは共通層と loader 層に分かれている:
 - `common/` - 共通層。単体の Gradle プロジェクトではなく、各 loader の `build.gradle` が `srcDir` で参照してコンパイルする
-- `fabric/` - Fabric 層 (Minecraft 1.21.8)
-- `neoforge/` - NeoForge 層 (Minecraft 1.21.8, NeoForge 21.8.x)
+- `fabric/` - Fabric 層 (Minecraft 1.21.1)
+- `neoforge/` - NeoForge 層 (Minecraft 1.21.1, NeoForge 21.1.x)
 
 移植元は LotTweaks (`../1.21.8_fabric`)。LotTweaks は Creative 専用・server 連携ありだが、PocketPalette は Palette 機能のみを抜き出し、サーバーへのインストール不要。
 
@@ -40,7 +40,7 @@ git status
 ./gradlew generateDefaultItemGroups  # default-item-groups.json を再生成
 ```
 
-どちらも Java 21（Minecraft 1.21.8 の要件）、official Mojang mappings を使用。
+どちらも Java 21（Minecraft 1.21.1 の要件）、official Mojang mappings を使用。
 
 Default config（`common/src/main/resources/assets/pocketpalette/default-item-groups.json`）は手編集禁止。
 `common/src/test/.../palette/DefaultItemGroupsCatalog.java` が正で、上記タスクで JSON に焼き込む
@@ -68,7 +68,7 @@ Default config（`common/src/main/resources/assets/pocketpalette/default-item-gr
 
 Tests use JUnit Jupiter with Minecraft Bootstrap for game environment initialization (`MinecraftBootstrapExtension`). テストコードは `common/src/test/` にあり、各 loader のテスト環境で実行される。loader ごとのテスト環境の違いは各 loader の節を参照。
 
-実際のクライアントを起動する Client game test（`./gradlew runClientGameTest`）は loader ごとにある。シナリオは揃えているが、テスト基盤が違うのでコードは共有していない。挙動を変えたら両方を更新する。
+実際のクライアントを起動する Client game test（`./gradlew runClientGameTest`）は、mc1.21.1 ブランチでは NeoForge にだけある。1.21.1 向けの Fabric API には client game test の API が無いので、Fabric 層の挙動を変えたら `runClient` で確かめる。
 
 # Architecture
 
@@ -107,7 +107,7 @@ Resources（`assets/pocketpalette/` の `default-item-groups.json`、`lang/`、`
 - **Text input takes priority over the editor key**: there is no API for "is the user typing", so the editor opens only for keys that reach `AbstractContainerScreen.keyPressed` unhandled. Container screens with text fields must consume typed keys before that point (otherwise E would close them while typing). Fabric hooks that point with `ContainerKeyHook`, NeoForge uses `ScreenEvent.KeyPressed.Post`. A key that also has a container action (Q, E, number keys) opens the editor on Fabric but keeps the vanilla action on NeoForge. Mouse bindings skip this, since buttons do not type.
 - **Config format**: same JSON schema as LotTweaks latest (`config_version: 1`, `groups` → cycles → `{id, components}`). No legacy text migration (new mod), so LotTweaks' `ConfigMigrator` / `ItemGroupParser` / `PaletteGroup` were intentionally not ported.
 
-### LotTweaks からの移植時の注意（1.21.8 API）
+### LotTweaks からの移植時の注意（1.21.1 API）
 LotTweaks HEAD は Minecraft 26.x API を使用しているため、コードを持ち込む際は以下の読み替えが必要:
 - `Identifier` → `ResourceLocation`
 - `KeyMapping.Category` → `String` カテゴリ
@@ -115,6 +115,15 @@ LotTweaks HEAD は Minecraft 26.x API を使用しているため、コードを
 - `guiGraphics.item(...)` → `guiGraphics.renderItem(...)`
 - `mc.gui.hud.getChat().addClientSystemMessage(...)` → `mc.getChatListener().handleSystemMessage(..., false)`
 - `Items.WOOL.white()` → `Items.WHITE_WOOL`（色付きアイテムのグループ化 API は 26.x のみ）
+
+1.21.8 以降のブランチから持ち込む場合は、さらに以下の読み替えが必要:
+- `Inventory.getSelectedSlot()` / `setSelectedSlot(i)` → `Inventory.selected` フィールド、`getSelectedItem()` → `getSelected()`
+- `GuiGraphics.setTooltipForNextFrame(...)` → `renderTooltip(...)`。その場で描くので、後から描く要素に隠れないよう `render` の最後で呼ぶ
+- `Screen.render` が背景（ブラー）も描くので、背景の上に置くパネルは `render` の前ではなく `renderBackground` の override で描く
+- `BuiltInRegistries.ITEM.get(ResourceLocation)` は `Item` を返す。`Optional<Holder.Reference<Item>>` は `getHolder(ResourceLocation)`
+- `TagParser.parseCompoundFully(s)` → `TagParser.parseTag(s)`
+- component 内のテキスト（`custom_name` など）は SNBT ではなく JSON 文字列（例: `{"minecraft:custom_name":'"Special Stone"'}`）。また codec を通すと byte/int/long のリストが配列になる。このため 1.21.5 以降の config の一部は 1.21.1 では読めない
+- `neoforge.mods.toml` には `modLoader` と `loaderVersion` が必須（FML 4）
 
 LotTweaks は Fabric 実装なので、Fabric API の呼び出しは loader ごとに読み替える:
 - Fabric: `KeyMappingHelper` → `KeyBindingHelper.registerKeyBinding`、`ClientCommands.literal` → `ClientCommandManager.literal`
@@ -125,12 +134,12 @@ LotTweaks は Fabric 実装なので、Fabric API の呼び出しは loader ご�
 - **Source structure**: split environment。`common/` は Minecraft のクライアントクラスを使うので `client` ソースセットに `srcDir` で取り込む。`src/main/` は `fabric.mod.json` だけで、クラスを持たない（このため dev 起動時に `build/classes/java/main` が無いという Loader の警告が出るが、実害はない）。`src/client/` は下記の loader 層のクラスと mixin 設定を持つ。
 - **Client-only**: `fabric.mod.json` の `environment: "client"`。エントリは `fabric/PocketPaletteFabricClient`（`ClientModInitializer`）。Fabric 層のクラスには `@Environment(EnvType.CLIENT)` を付ける。共通層には付けない。
 - **Mixin**（`fabric/mixin/`）:
-  - `MouseScrollRedirector` - スクロール横取り
+  - `MouseScrollRedirector` - スクロール横取り（`MouseHandler.onScroll` 内の `Inventory.swapPaint` を包む）
   - `HotbarRendererHook` - 候補リング描画のフック
   - `AbstractContainerScreenAccessor` - エディタ起動用に `hoveredSlot` を公開
   - `ContainerKeyHook` - `AbstractContainerScreen.keyPressed` 内の `super.keyPressed` を包み、未処理のキーでエディタを開く。vanilla は 1.21.10 まで未処理でも `true` を返し、Fabric API の `afterKeyPress` も無条件に発火するので、イベントでは「画面が処理しなかったキー」を判定できない
 - **Fabric API**: `ClientTickEvents`、`KeyBindingHelper`、`ClientPlayConnectionEvents.JOIN`、`ClientCommandRegistrationCallback`、`ScreenEvents` / `ScreenMouseEvents`。
-- **Test**: 上記の JUnit に加え、Client game test（`src/gametest/` の `PaletteClientGameTest`、`./gradlew runClientGameTest`）がある。
+- **Test**: 上記の JUnit のみ。Client game test の API（`fabric-client-gametest-api-v1`）は 1.21.4 以降の Fabric API にしか無いので、mc1.21.1 ブランチでは Fabric の client game test を持たない。
 
 ## NeoForge 層（`neoforge/`）
 

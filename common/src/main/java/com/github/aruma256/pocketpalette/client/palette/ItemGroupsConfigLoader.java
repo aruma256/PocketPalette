@@ -171,7 +171,7 @@ public class ItemGroupsConfigLoader {
             warnings.add(String.format("'%s' is not a valid item. (%s)", itemIdStr, location));
             return null;
         }
-        Optional<Holder.Reference<Item>> itemHolder = BuiltInRegistries.ITEM.get(resourceLocation);
+        Optional<Holder.Reference<Item>> itemHolder = BuiltInRegistries.ITEM.getHolder(resourceLocation);
 
         if (itemHolder.isEmpty()) {
             warnings.add(String.format("'%s' is not a valid item. (%s)", itemIdStr, location));
@@ -189,7 +189,7 @@ public class ItemGroupsConfigLoader {
         if (itemObj.has("components")) {
             String componentsStr = itemObj.get("components").getAsString();
             try {
-                CompoundTag nbt = TagParser.parseCompoundFully(componentsStr);
+                CompoundTag nbt = TagParser.parseTag(componentsStr);
                 DataComponentPatch patch = DataComponentPatch.CODEC.parse(createRegistryOps(), nbt).getOrThrow();
                 itemStack.applyComponents(patch);
             } catch (Exception e) {

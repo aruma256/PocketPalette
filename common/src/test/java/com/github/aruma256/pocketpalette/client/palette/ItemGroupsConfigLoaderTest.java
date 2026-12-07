@@ -31,10 +31,11 @@ public class ItemGroupsConfigLoaderTest {
     File tempDir;
 
     // Small numbers must keep their declared types, even when a byte could hold them.
+    // Before 1.21.5, codecs turn byte, int and long lists into arrays, so the nested list uses shorts.
     private static final String TYPED_CUSTOM_DATA = """
             {byte:1b,short:2s,int:123,long:4L,float:5.0f,double:6.0d,
              bytes:[B;1b,2b],ints:[I;1,2,3],longs:[L;1L,2L],
-             nested:{values:[1,2,3]},emptyInts:[I;]}
+             nested:{values:[1s,2s,3s]},emptyInts:[I;]}
             """;
 
     @Test
@@ -49,13 +50,13 @@ public class ItemGroupsConfigLoaderTest {
         var result = ItemGroupsConfigLoader.load(tempDir);
         assertTrue(result.warnings().isEmpty(), result.warnings().toString());
         ItemStack expected = new ItemStack(Items.STONE);
-        expected.set(DataComponents.CUSTOM_DATA, CustomData.of(TagParser.parseCompoundFully(TYPED_CUSTOM_DATA)));
+        expected.set(DataComponents.CUSTOM_DATA, CustomData.of(TagParser.parseTag(TYPED_CUSTOM_DATA)));
         assertEquals(new ItemState(expected), result.groups().getFirst().getFirst().getFirst());
     }
 
     @Test
     public void testSaveAndLoad_preservesCustomDataNbtTypes() throws Exception {
-        CompoundTag data = TagParser.parseCompoundFully(TYPED_CUSTOM_DATA);
+        CompoundTag data = TagParser.parseTag(TYPED_CUSTOM_DATA);
         ItemStack stack = new ItemStack(Items.STONE);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
         ItemState expected = new ItemState(stack);
@@ -67,7 +68,7 @@ public class ItemGroupsConfigLoaderTest {
                 new File(tempDir, ItemGroupsConfigLoader.CONFIG_FILE_NAME).toPath())).getAsJsonObject();
         String components = root.getAsJsonArray("groups").get(0).getAsJsonArray()
                 .get(0).getAsJsonArray().get(0).getAsJsonObject().get("components").getAsString();
-        CompoundTag savedPatch = TagParser.parseCompoundFully(components);
+        CompoundTag savedPatch = TagParser.parseTag(components);
         assertEquals(data, savedPatch.get("minecraft:custom_data"));
 
         var result = ItemGroupsConfigLoader.load(tempDir);
@@ -456,7 +457,7 @@ public class ItemGroupsConfigLoaderTest {
               "groups": [
                 [
                   [
-                    {"id": "minecraft:stone", "components": "{\\"minecraft:custom_name\\":\\"Special Stone\\"}"},
+                    {"id": "minecraft:stone", "components": "{\\"minecraft:custom_name\\":'\\"Special Stone\\"'}"},
                     {"id": "minecraft:granite"}
                   ]
                 ]

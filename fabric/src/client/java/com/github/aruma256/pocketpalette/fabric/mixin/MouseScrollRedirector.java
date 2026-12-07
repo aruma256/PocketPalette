@@ -8,17 +8,17 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import net.minecraft.client.MouseHandler;
+import net.minecraft.world.entity.player.Inventory;
 
 @Mixin(MouseHandler.class)
 public abstract class MouseScrollRedirector {
 
-	@WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/ScrollWheelHandler;getNextScrollWheelSelection(DII)I"))
-	private int pocketpalette_redirectedScrollWheelSelection(double rawScrollAmount, int currentSelection, int maxSelections, Operation<Integer> original) {
-		int scrollAmount = (int)Math.signum(rawScrollAmount);
-		if (PocketPaletteClient.onScroll(scrollAmount)) {
-			return currentSelection;
+	@WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;swapPaint(D)V"))
+	private void pocketpalette_redirectedSwapPaint(Inventory inventory, double scrollAmount, Operation<Void> original) {
+		if (PocketPaletteClient.onScroll((int)Math.signum(scrollAmount))) {
+			return;
 		}
-		return original.call(rawScrollAmount, currentSelection, maxSelections);
+		original.call(inventory, scrollAmount);
 	}
 
 }

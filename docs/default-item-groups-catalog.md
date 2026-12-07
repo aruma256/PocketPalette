@@ -1,4 +1,4 @@
-# Default Item Groups カタログ（Minecraft 1.21.8）
+# Default Item Groups カタログ（Minecraft 1.21.1）
 
 PocketPalette が同梱する default config の全サイクルと、収録・並び順の設計方針。
 
@@ -14,8 +14,7 @@ JSON の再生成: `cd fabric && ./gradlew generateDefaultItemGroups`
 - 形状順: `normal, slab, stairs, wall, …`（その後にファミリー固有の形状）
 - 原木系・waxed 銅・glazed_terracotta は独立サイクル
 - サバイバルで通常入手可能なもののみ。デフォルトのエントリはアイテム ID のみを指定する（components による限定はしない）
-- 樹種順は planks の登録順に正規化: `oak, spruce, birch, jungle, acacia, cherry, dark_oak, pale_oak, mangrove, bamboo, crimson, warped`
-  （注: バニラのレジストリは log 系のみ pale_oak が dark_oak より先という不整合があるため、planks 順に統一する）
+- 樹種順は planks の登録順: `oak, spruce, birch, jungle, acacia, cherry, dark_oak, mangrove, bamboo, crimson, warped`
 
 表のアイテム ID は `minecraft:` を省略。`…` は同じ規則での展開、`+slab/stairs/wall` は直前の素材に対応するハーフブロック・階段・塀を表す。「数」はサイクル内のエントリ数。
 
@@ -34,16 +33,16 @@ JSON の再生成: `cd fabric && ./gradlew generateDefaultItemGroups`
 | A9 | 旗 | `red_banner, …, white_banner` | 16 |
 
 - A5: `tinted_glass`（遮光ガラス）は無色のガラス・板ガラスの直後に置く。
-- 不採用（色物だが建材でない）: `*_bundle`, `*_harness`, `*_dye`
+- 不採用（色物だが建材でない）: `*_dye`
 
 ## B. 木材
 
 | # | サイクル | 内容 | 数 |
 |---|---------|------|----|
-| B1 | 原木系 | 樹種ごとに `log, stripped_log, wood, stripped_wood`。oak〜mangrove 9種 + `crimson/warped` (stem/hyphae) + `bamboo_block, stripped_bamboo_block` | 46 |
-| B2 | 加工木材メガサイクル | 樹種ごとに `planks, slab, stairs, fence, fence_gate, door, trapdoor, pressure_plate, button, sign, hanging_sign` × 12樹種。bamboo のみ末尾に `bamboo_mosaic, bamboo_mosaic_slab, bamboo_mosaic_stairs` を追加 | 135 |
-| B3 | 葉 | `oak_leaves, …, mangrove_leaves`（9種・planks順）`, azalea_leaves, flowering_azalea_leaves` | 11 |
-| B4 | 苗木 | `oak_sapling, …, pale_oak_sapling, mangrove_propagule, azalea, flowering_azalea` | 11 |
+| B1 | 原木系 | 樹種ごとに `log, stripped_log, wood, stripped_wood`。oak〜mangrove 8種 + `crimson/warped` (stem/hyphae) + `bamboo_block, stripped_bamboo_block` | 42 |
+| B2 | 加工木材メガサイクル | 樹種ごとに `planks, slab, stairs, fence, fence_gate, door, trapdoor, pressure_plate, button, sign, hanging_sign` × 11樹種。bamboo のみ末尾に `bamboo_mosaic, bamboo_mosaic_slab, bamboo_mosaic_stairs` を追加 | 124 |
+| B3 | 葉 | `oak_leaves, …, mangrove_leaves`（8種・planks順）`, azalea_leaves, flowering_azalea_leaves` | 10 |
+| B4 | 苗木 | `oak_sapling, …, dark_oak_sapling, mangrove_propagule, azalea, flowering_azalea` | 10 |
 
 - B1: 樹種ごとに `log → stripped_log → wood → stripped_wood` の順。原木と木それぞれで、樹皮付きの直後に樹皮を剥いだものを置く。
 - B2: boat / chest_boat は乗り物なので不採用。
@@ -69,7 +68,6 @@ JSON の再生成: `cd fabric && ./gradlew generateDefaultItemGroups`
 | C15 | プリズマリン | `prismarine, +slab/stairs/wall, prismarine_bricks, prismarine_brick_slab, prismarine_brick_stairs, dark_prismarine, dark_prismarine_slab, dark_prismarine_stairs` | 10 |
 | C16 | 銅（未ワックス） | 酸化段階 `{none, exposed, weathered, oxidized}` ごとに `copper_block, chiseled_copper, copper_grate, cut_copper, cut_copper_slab, cut_copper_stairs, copper_bulb, copper_door, copper_trapdoor` | 36 |
 | C17 | 銅（waxed・独立） | C16 と同構成の waxed 版 | 36 |
-| C18 | 樹脂 | `resin_block, resin_bricks, resin_brick_slab, resin_brick_stairs, resin_brick_wall, chiseled_resin_bricks` | 6 |
 
 - C1・C10: 感圧板とボタンは素材別のサイクルに含める。B2 の木材と同様に、石製は C1、磨かれたブラックストーン製は C10 に収録する。
 - 壁のみ・階段のみ等の歯抜けはバニラの提供に従う（例: smooth 系に wall はない）。
@@ -82,7 +80,7 @@ JSON の再生成: `cd fabric && ./gradlew generateDefaultItemGroups`
 | D2 | 鉱石 | `coal_ore, deepslate_coal_ore, iron_ore, deepslate_iron_ore, copper_ore, …, deepslate_diamond_ore`（登録順=交互）`, nether_gold_ore, nether_quartz_ore, ancient_debris` | 19 |
 | D3 | 原石ブロック | `raw_iron_block, raw_copper_block, raw_gold_block` | 3 |
 | D4 | 鉱物ブロック | `coal_block, iron_block, gold_block, lapis_block, redstone_block, emerald_block, diamond_block, netherite_block, amethyst_block` | 9 |
-| D5 | 小さな花 | `dandelion, poppy, blue_orchid, allium, azure_bluet, red_tulip, orange_tulip, white_tulip, pink_tulip, oxeye_daisy, cornflower, lily_of_the_valley, wither_rose, torchflower, open_eyeblossom, closed_eyeblossom, wildflowers, cactus_flower, pink_petals` | 19 |
+| D5 | 小さな花 | `dandelion, poppy, blue_orchid, allium, azure_bluet, red_tulip, orange_tulip, white_tulip, pink_tulip, oxeye_daisy, cornflower, lily_of_the_valley, wither_rose, torchflower, pink_petals` | 15 |
 | D6 | 大きな花 | `sunflower, lilac, rose_bush, peony` | 4 |
 | D7 | キノコ・菌類 | `brown_mushroom, red_mushroom, crimson_fungus, warped_fungus` | 4 |
 | D8 | キノコブロック | `brown_mushroom_block, red_mushroom_block, mushroom_stem` | 3 |
@@ -100,9 +98,9 @@ JSON の再生成: `cd fabric && ./gradlew generateDefaultItemGroups`
 | D20 | ネザー土壌 | `netherrack, nether_wart_block, warped_wart_block` | 3 |
 | D21 | ソウル系土壌 | `soul_sand, soul_soil` | 2 |
 | D22 | 黒曜石 | `obsidian, crying_obsidian` | 2 |
-| D23 | 苔 | `moss_block, moss_carpet, pale_moss_block, pale_moss_carpet, pale_hanging_moss` | 5 |
+| D23 | 苔 | `moss_block, moss_carpet` | 2 |
 | D24 | カボチャ | `pumpkin, carved_pumpkin, jack_o_lantern` | 3 |
-| D25 | 草・下草 | `short_grass, tall_grass, fern, large_fern, bush, dead_bush, firefly_bush, short_dry_grass, tall_dry_grass` | 9 |
+| D25 | 草・下草 | `short_grass, tall_grass, fern, large_fern, dead_bush` | 5 |
 | D26 | スカルク | `sculk, sculk_vein, sculk_catalyst, sculk_shrieker, sculk_sensor` | 5 |
 | D27 | 金床 | `anvil, chipped_anvil, damaged_anvil` | 3 |
 

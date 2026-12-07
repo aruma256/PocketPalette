@@ -39,13 +39,13 @@ final class PaletteClientGameTest {
         context.runOnServer(server -> {
             var player = server.getPlayerList().getPlayers().getFirst();
             player.setGameMode(GameType.SURVIVAL);
-            player.getInventory().setSelectedSlot(0);
+            player.getInventory().selected = 0;
         });
         setServerInventory(context, Map.of(0, stone, 9, andesite));
         context.waitFor(client -> client.gameMode.getPlayerMode() == GameType.SURVIVAL
                 && matchesSlots(client.player.getInventory(), Map.of(0, stone, 9, andesite)));
         context.runOnClient(client -> {
-            client.player.getInventory().setSelectedSlot(0);
+            client.player.getInventory().selected = 0;
             ItemPalette.loadGroups(List.of(List.of(List.of(
                     new ItemState(new ItemStack(Items.STONE)),
                     new ItemState(new ItemStack(Items.ANDESITE))))));
@@ -64,7 +64,7 @@ final class PaletteClientGameTest {
         }
         // Once R is released, vanilla scrolling must select a different hotbar slot.
         context.scroll(1);
-        context.waitFor(client -> client.player.getInventory().getSelectedSlot() == 8);
+        context.waitFor(client -> client.player.getInventory().selected == 8);
         testInventoryChangesWhileHeld(context, stone, andesite);
         testEditorBindings(context, stone, andesite);
         testContainerActionKeepsVanilla(context, stone, andesite);
@@ -270,7 +270,7 @@ final class PaletteClientGameTest {
 
     private static void testInventoryChangesWhileHeld(ClientGameTestContext context, ItemStack stone, ItemStack andesite) {
         setServerInventory(context, Map.of(0, stone, 9, andesite));
-        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+        context.runOnClient(client -> client.player.getInventory().selected = 0);
         awaitSlots(context, 0, Map.of(0, stone, 9, andesite));
         context.waitTicks(6); // A fresh press, not a group-switching double tap.
         context.holdKey(GLFW.GLFW_KEY_R);
@@ -279,7 +279,7 @@ final class PaletteClientGameTest {
             context.holdKey(GLFW.GLFW_KEY_2);
             context.waitTick();
             context.releaseKey(GLFW.GLFW_KEY_2);
-            context.waitFor(client -> client.player.getInventory().getSelectedSlot() == 1);
+            context.waitFor(client -> client.player.getInventory().selected == 1);
             context.scroll(1);
             context.waitTicks(2);
             // Selecting an empty slot must clear the old ring instead of swapping into it.
@@ -288,7 +288,7 @@ final class PaletteClientGameTest {
             context.holdKey(GLFW.GLFW_KEY_1);
             context.waitTick();
             context.releaseKey(GLFW.GLFW_KEY_1);
-            context.waitFor(client -> client.player.getInventory().getSelectedSlot() == 0);
+            context.waitFor(client -> client.player.getInventory().selected == 0);
             context.scroll(1);
             awaitSlots(context, 0, Map.of(0, andesite, 9, stone));
 
@@ -345,13 +345,13 @@ final class PaletteClientGameTest {
     }
 
     private static void awaitSlots(ClientGameTestContext context, int selectedSlot, Map<Integer, ItemStack> stacks) {
-        context.waitFor(client -> client.player.getInventory().getSelectedSlot() == selectedSlot
+        context.waitFor(client -> client.player.getInventory().selected == selectedSlot
                 && matchesSlots(client.player.getInventory(), stacks));
         // Check authoritative state too: client prediction alone must not pass this test.
         for (int tick = 0; tick < ClientGameTestContext.DEFAULT_TIMEOUT; tick++) {
             if (context.computeOnServer(server -> {
                 var inventory = server.getPlayerList().getPlayers().getFirst().getInventory();
-                return inventory.getSelectedSlot() == selectedSlot && matchesSlots(inventory, stacks);
+                return inventory.selected == selectedSlot && matchesSlots(inventory, stacks);
             })) {
                 return;
             }

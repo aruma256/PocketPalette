@@ -93,7 +93,7 @@ class DefaultItemGroupsCatalogTest {
         List<String> unknown = new ArrayList<>();
         for (String id : allCatalogIds()) {
             Optional<Holder.Reference<Item>> holder =
-                    BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(id));
+                    BuiltInRegistries.ITEM.getHolder(ResourceLocation.withDefaultNamespace(id));
             if (holder.isEmpty() || !ItemValidation.isValidItem(holder.get().value())) {
                 unknown.add(id);
             }
