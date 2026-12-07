@@ -40,6 +40,7 @@ public class PaletteEditScreen extends Screen {
 	private int group;
 	private int scrollOffset = 0;
 	private Component statusMessage = null;
+	private ItemStack hoveredStack = ItemStack.EMPTY;
 
 	// layout, computed in init()
 	private int left;
@@ -110,9 +111,13 @@ public class PaletteEditScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+		super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
 		guiGraphics.fill(left - 2, top - 2, left + PANEL_W + 2, top + PANEL_H + 2, 0xF0101014);
+	}
 
+	@Override
+	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 
 		guiGraphics.drawCenteredString(this.font, this.title, left + PANEL_W / 2, top + 4, 0xFFFFFFFF);
@@ -125,6 +130,10 @@ public class PaletteEditScreen extends Screen {
 		renderCycleList(guiGraphics, mouseX, mouseY);
 		renderStatusLine(guiGraphics);
 		renderInventoryGrid(guiGraphics, mouseX, mouseY);
+		if (!hoveredStack.isEmpty()) {
+			guiGraphics.renderTooltip(this.font, hoveredStack, mouseX, mouseY);
+			hoveredStack = ItemStack.EMPTY;
+		}
 	}
 
 	private void renderCycleList(GuiGraphics guiGraphics, int mouseX, int mouseY) {
@@ -141,7 +150,7 @@ public class PaletteEditScreen extends Screen {
 			guiGraphics.drawString(this.font, name, left + 28, rowY + 5, 0xFFFFFFFF);
 
 			if (mouseX >= left + 8 && mouseX < left + 24 && mouseY >= rowY + 1 && mouseY < rowY + 17) {
-				guiGraphics.setTooltipForNextFrame(this.font, stack, mouseX, mouseY);
+				hoveredStack = stack;
 			}
 		}
 		if (scrollOffset > 0) {
@@ -176,7 +185,7 @@ public class PaletteEditScreen extends Screen {
 			guiGraphics.renderItemDecorations(this.font, stack, x, y);
 			if (mouseX >= x && mouseX < x + SLOT_SIZE - 2 && mouseY >= y && mouseY < y + SLOT_SIZE - 2) {
 				guiGraphics.fill(x, y, x + SLOT_SIZE - 2, y + SLOT_SIZE - 2, 0x80FFFFFF);
-				guiGraphics.setTooltipForNextFrame(this.font, stack, mouseX, mouseY);
+				hoveredStack = stack;
 			}
 		}
 	}

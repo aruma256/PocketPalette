@@ -69,8 +69,8 @@ public class PaletteKey extends KeyBase {
 		observedSpectator = observedPlayer.isSpectator();
 		Inventory inventory = observedPlayer.getInventory();
 		List<ItemState> entries = observedSpectator ? null
-				: ItemPalette.getCycleEntries(inventory.getSelectedItem(), getGroupIndex());
-		session.rebuild(inventory::getItem, inventory.getSelectedSlot(), entries);
+				: ItemPalette.getCycleEntries(inventory.getSelected(), getGroupIndex());
+		session.rebuild(inventory::getItem, inventory.selected, entries);
 	}
 
 	@Override
@@ -88,7 +88,7 @@ public class PaletteKey extends KeyBase {
 		if (player == null) return;
 		Inventory inventory = player.getInventory();
 		if (player.isSpectator() != observedSpectator
-				|| session.hasInventoryChanged(inventory::getItem, inventory.getSelectedSlot())) {
+				|| session.hasInventoryChanged(inventory::getItem, inventory.selected)) {
 			rebuildCandidates();
 		}
 	}
@@ -146,7 +146,7 @@ public class PaletteKey extends KeyBase {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		int x = mc.getWindow().getGuiScaledWidth() / 2 - 90 + mc.player.getInventory().getSelectedSlot() * 20 + 2;
+		int x = mc.getWindow().getGuiScaledWidth() / 2 - 90 + mc.player.getInventory().selected * 20 + 2;
 		int y = mc.getWindow().getGuiScaledHeight() - 16 - 3;
 		y -= 50 + (20 + session.size()) + SURVIVAL_HUD_OFFSET;
 		List<ItemStack> stacks = session.getStacks();

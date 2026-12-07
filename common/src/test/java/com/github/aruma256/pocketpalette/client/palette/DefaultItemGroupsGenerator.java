@@ -71,7 +71,7 @@ public class DefaultItemGroupsGenerator {
     }
 
     private static Item resolve(String id) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(id))
+        return BuiltInRegistries.ITEM.getHolder(ResourceLocation.withDefaultNamespace(id))
                 .orElseThrow(() -> new IllegalArgumentException("Unknown item id in catalog: " + id))
                 .value();
     }

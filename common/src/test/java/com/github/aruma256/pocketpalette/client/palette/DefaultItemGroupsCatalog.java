@@ -19,13 +19,13 @@ public final class DefaultItemGroupsCatalog {
             "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue",
             "purple", "magenta", "pink", "brown", "black", "gray", "light_gray", "white");
 
-    /** 樹種順は planks の登録順に正規化（バニラは log 系のみ pale_oak が先で不整合）。 */
+    /** 樹種順は planks の登録順。 */
     static final List<String> WOODS = List.of(
             "oak", "spruce", "birch", "jungle", "acacia", "cherry",
-            "dark_oak", "pale_oak", "mangrove", "bamboo", "crimson", "warped");
+            "dark_oak", "mangrove", "bamboo", "crimson", "warped");
 
     /** log/wood 形式を持つオーバーワールドの樹種（oak〜mangrove）。 */
-    private static final List<String> LOG_WOODS = WOODS.subList(0, 9);
+    private static final List<String> LOG_WOODS = WOODS.subList(0, 8);
 
     private DefaultItemGroupsCatalog() {}
 
@@ -53,7 +53,7 @@ public final class DefaultItemGroupsCatalog {
         leaves.add("flowering_azalea_leaves");
         cycles.add(leaves);
         List<String> saplings = new ArrayList<>();                                 // B4
-        WOODS.subList(0, 8).forEach(w -> saplings.add(w + "_sapling"));
+        WOODS.subList(0, 7).forEach(w -> saplings.add(w + "_sapling"));
         saplings.add("mangrove_propagule");
         saplings.add("azalea");
         saplings.add("flowering_azalea");
@@ -122,9 +122,6 @@ public final class DefaultItemGroupsCatalog {
                 "dark_prismarine", "dark_prismarine_slab", "dark_prismarine_stairs"));
         cycles.add(copperCycle(""));                                               // C16
         cycles.add(copperCycle("waxed_"));                                         // C17
-        cycles.add(List.of(                                                        // C18
-                "resin_block", "resin_bricks", "resin_brick_slab", "resin_brick_stairs", "resin_brick_wall",
-                "chiseled_resin_bricks"));
 
         // ---- D. 自然・その他 ----
         cycles.add(List.of(                                                        // D1
@@ -145,7 +142,7 @@ public final class DefaultItemGroupsCatalog {
                 "dandelion", "poppy", "blue_orchid", "allium", "azure_bluet",
                 "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
                 "oxeye_daisy", "cornflower", "lily_of_the_valley", "wither_rose",
-                "torchflower", "open_eyeblossom", "closed_eyeblossom", "wildflowers", "cactus_flower", "pink_petals"));
+                "torchflower", "pink_petals"));
         cycles.add(List.of("sunflower", "lilac", "rose_bush", "peony"));           // D6
         cycles.add(List.of("brown_mushroom", "red_mushroom", "crimson_fungus", "warped_fungus")); // D7
         cycles.add(List.of("brown_mushroom_block", "red_mushroom_block", "mushroom_stem")); // D8
@@ -163,12 +160,10 @@ public final class DefaultItemGroupsCatalog {
         cycles.add(List.of("netherrack", "nether_wart_block", "warped_wart_block")); // D20
         cycles.add(List.of("soul_sand", "soul_soil"));                             // D21
         cycles.add(List.of("obsidian", "crying_obsidian"));                        // D22
-        cycles.add(List.of(                                                        // D23
-                "moss_block", "moss_carpet", "pale_moss_block", "pale_moss_carpet", "pale_hanging_moss"));
+        cycles.add(List.of("moss_block", "moss_carpet"));                         // D23
         cycles.add(List.of("pumpkin", "carved_pumpkin", "jack_o_lantern"));        // D24
         cycles.add(List.of(                                                        // D25
-                "short_grass", "tall_grass", "fern", "large_fern", "bush", "dead_bush",
-                "firefly_bush", "short_dry_grass", "tall_dry_grass"));
+                "short_grass", "tall_grass", "fern", "large_fern", "dead_bush"));
         cycles.add(List.of(                                                        // D26
                 "sculk", "sculk_vein", "sculk_catalyst", "sculk_shrieker", "sculk_sensor"));
         cycles.add(List.of("anvil", "chipped_anvil", "damaged_anvil"));            // D27

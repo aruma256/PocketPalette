@@ -81,7 +81,7 @@ public final class InventorySwapper {
 			return false;
 		}
 		int menuSlot = inventorySlotToMenuSlot(inventorySlot);
-		int selectedHotbarSlot = player.getInventory().getSelectedSlot();
+		int selectedHotbarSlot = player.getInventory().selected;
 		mc.gameMode.handleInventoryMouseClick(
 				player.inventoryMenu.containerId,
 				menuSlot,

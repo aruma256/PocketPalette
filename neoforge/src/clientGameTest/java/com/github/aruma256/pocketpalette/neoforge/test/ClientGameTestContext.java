@@ -15,6 +15,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -68,9 +69,10 @@ final class ClientGameTestContext {
         runOnClient(client -> client.createWorldOpenFlows().createFreshLevel(
                 "client-game-test",
                 new LevelSettings("client-game-test", GameType.SURVIVAL, false, Difficulty.PEACEFUL, true,
-                        new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT),
+                        new GameRules(), WorldDataConfiguration.DEFAULT),
                 WorldOptions.defaultWithRandomSeed(),
-                WorldPresets::createFlatWorldDimensions,
+                registryAccess -> registryAccess.registryOrThrow(Registries.WORLD_PRESET)
+                        .getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
                 client.screen));
         waitFor(client -> client.player != null && client.level != null && client.screen == null, WORLD_TIMEOUT);
     }
@@ -153,7 +155,7 @@ final class ClientGameTestContext {
     }
 
     void takeScreenshot(String name) {
-        runOnClient(client -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), 1, message -> {}));
+        runOnClient(client -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), message -> {}));
     }
 
     void holdKey(int key) {
