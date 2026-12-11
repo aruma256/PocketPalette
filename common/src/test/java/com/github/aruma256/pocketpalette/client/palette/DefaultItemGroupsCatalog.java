@@ -139,6 +139,11 @@ public final class DefaultItemGroupsCatalog {
                 "cinnabar", "cinnabar_slab", "cinnabar_stairs", "cinnabar_wall", "chiseled_cinnabar",
                 "polished_cinnabar", "polished_cinnabar_slab", "polished_cinnabar_stairs", "polished_cinnabar_wall",
                 "cinnabar_bricks", "cinnabar_brick_slab", "cinnabar_brick_stairs", "cinnabar_brick_wall"));
+        cycles.add(List.of(                                                        // C21
+                "calcite", "calcite_slab", "calcite_stairs", "calcite_wall", "calcite_pillar",
+                "polished_calcite", "polished_calcite_slab", "polished_calcite_stairs", "polished_calcite_wall",
+                "polished_calcite_bricks", "polished_calcite_brick_slab", "polished_calcite_brick_stairs",
+                "polished_calcite_brick_wall"));
 
         // ---- D. 自然・その他 ----
         cycles.add(List.of(                                                        // D1
@@ -171,8 +176,12 @@ public final class DefaultItemGroupsCatalog {
         cycles.add(List.of("lantern", "soul_lantern"));                            // D14
         cycles.add(List.of("campfire", "soul_campfire"));                          // D15
         cycles.add(List.of("ochre_froglight", "verdant_froglight", "pearlescent_froglight")); // D16
-        cycles.add(List.of("ice", "packed_ice", "blue_ice"));                      // D17
-        cycles.add(List.of("snow", "snow_block"));                                 // D18
+        cycles.add(List.of(                                                        // D17
+                "ice", "packed_ice", "chiseled_packed_ice",
+                "packed_ice_bricks", "packed_ice_brick_slab", "packed_ice_brick_stairs", "packed_ice_brick_wall",
+                "blue_ice", "brittle_ice"));
+        cycles.add(List.of(                                                        // D18
+                "snow", "snow_block", "snow_bricks", "snow_brick_slab", "snow_brick_stairs", "snow_brick_wall"));
         cycles.add(List.of("sand", "red_sand", "gravel"));                         // D19
         cycles.add(List.of("netherrack", "nether_wart_block", "warped_wart_block")); // D20
         cycles.add(List.of("soul_sand", "soul_soil"));                             // D21
