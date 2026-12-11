@@ -178,7 +178,7 @@ final class PaletteClientGameTest {
         });
         context.setCursorPos(cursor[0], cursor[1]);
         context.waitFor(client -> client.gui.screen() instanceof AbstractContainerScreen<?> screen
-                && screen.getHoveredSlot() == client.player.inventoryMenu.getSlot(9));
+                && screen.getRawHoveredSlot() == client.player.inventoryMenu.getSlot(9));
     }
 
     /** The editor key must stay with a text field that can take input, and open the editor otherwise. */
@@ -260,7 +260,7 @@ final class PaletteClientGameTest {
             if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
                 return false;
             }
-            Slot slot = screen.getHoveredSlot();
+            Slot slot = screen.getRawHoveredSlot();
             return slot != null && slot.hasItem();
         });
     }

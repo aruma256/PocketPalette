@@ -113,10 +113,12 @@ public class PaletteEditScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
 		guiGraphics.fill(left - 2, top - 2, left + PANEL_W + 2, top + PANEL_H + 2, 0xF0101014);
 
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+		super.extractRenderState(guiGraphics);
 
 		guiGraphics.centeredText(this.font, this.title, left + PANEL_W / 2, top + 4, 0xFFFFFFFF);
 		if (model.isNewCycle(group)) {
@@ -237,7 +239,7 @@ public class PaletteEditScreen extends Screen {
 			case ADDED -> {
 				statusMessage = null;
 				scrollOffset = Math.max(0, model.getCycle(group).size() - VISIBLE_ROWS);
-				this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+				this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 				rebuildWidgets();
 			}
 			case DUPLICATE_IN_CYCLE -> statusMessage =

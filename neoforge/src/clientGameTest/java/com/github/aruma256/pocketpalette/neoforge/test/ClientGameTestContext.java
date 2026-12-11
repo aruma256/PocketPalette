@@ -178,7 +178,7 @@ final class ClientGameTestContext {
                 client.mouseHandler.onButton(window, new MouseButtonInfo(key.getValue(), 0), action);
             } else {
                 client.keyboardHandler.keyPress(window, action,
-                        new KeyEvent(key.getValue(), SDLKeyboard.SDL_GetKeyFromScancode(key.getValue(), (short) 0, true), 0));
+                        new KeyEvent(key.getValue(), SDLKeyboard.SDL_GetKeyFromScancode(key.getValue(), (short) 0, true), 0, false));
             }
         });
     }

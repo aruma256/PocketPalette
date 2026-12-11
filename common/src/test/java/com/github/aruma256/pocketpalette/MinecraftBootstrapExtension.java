@@ -8,6 +8,7 @@ import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.util.DevUtil;
 
 /**
  * Initializes the Minecraft game registries (items, components, ...) once
@@ -26,13 +27,13 @@ public class MinecraftBootstrapExtension implements BeforeAllCallback {
                     Bootstrap.bootStrap();
                     // Bind vanilla item defaults after loading the registries they depend on (26.1+).
                     // NeoForge's dev-only component validation rejects this lookup's placeholder tags.
-                    boolean runningInIde = SharedConstants.IS_RUNNING_IN_IDE;
-                    SharedConstants.IS_RUNNING_IN_IDE = false;
+                    boolean runningInIde = DevUtil.IS_RUNNING_IN_IDE;
+                    DevUtil.IS_RUNNING_IN_IDE = false;
                     try {
                         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createWorldLookup())
                                 .forEach(DataComponentInitializers.PendingComponents::apply);
                     } finally {
-                        SharedConstants.IS_RUNNING_IN_IDE = runningInIde;
+                        DevUtil.IS_RUNNING_IN_IDE = runningInIde;
                     }
                     initialized = true;
                 }
