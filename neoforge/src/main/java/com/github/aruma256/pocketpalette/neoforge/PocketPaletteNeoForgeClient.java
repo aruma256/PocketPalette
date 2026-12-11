@@ -4,7 +4,6 @@ import com.github.aruma256.pocketpalette.PocketPalette;
 import com.github.aruma256.pocketpalette.client.PocketPaletteClient;
 import com.github.aruma256.pocketpalette.client.PocketPaletteCommand;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -17,10 +16,10 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -38,8 +37,8 @@ public class PocketPaletteNeoForgeClient {
 			event.registerCategory(PocketPaletteClient.KEY_CATEGORY);
 			event.register(PocketPaletteClient.getPaletteKey());
 		});
-		modEventBus.addListener((RegisterGuiLayersEvent event) ->
-				event.registerAbove(VanillaGuiLayers.HOTBAR, PALETTE_LAYER, PocketPaletteNeoForgeClient::renderPaletteLayer));
+		modEventBus.addListener((RegisterHudLayersEvent event) ->
+				event.registerAbove(VanillaHudLayers.HOTBAR, PALETTE_LAYER, PocketPaletteNeoForgeClient::renderPaletteLayer));
 
 		IEventBus gameBus = NeoForge.EVENT_BUS;
 		gameBus.addListener((ClientTickEvent.Post event) -> PocketPaletteClient.onEndTick(Minecraft.getInstance()));
@@ -64,25 +63,26 @@ public class PocketPaletteNeoForgeClient {
 		}
 	}
 
-	private static void renderPaletteLayer(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+	private static void renderPaletteLayer(GuiGraphicsExtractor guiGraphics) {
 		// Modded layers are not hidden along with the vanilla HUD, so follow F1 like the hotbar does.
 		if (Minecraft.getInstance().gui.hud.isHidden()) {
 			return;
 		}
-		PocketPaletteClient.onRenderHotbar(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(true));
+		PocketPaletteClient.onRenderHotbar(guiGraphics, guiGraphics.deltaTracker().getGameTimeDeltaPartialTick(true));
 	}
 
 	private static void onContainerKeyPressed(ScreenEvent.KeyPressed.Post event) {
-		// Post fires only for keys the screen left unhandled.
+		// Post fires only for keys the screen left unhandled; while a text field captures input, keys are text.
 		if (event.getScreen() instanceof AbstractContainerScreen<?> screen
-				&& PocketPaletteClient.onContainerKeyPressed(screen.getHoveredSlot(), event.getKeyEvent())) {
+				&& !screen.isInputCaptured()
+				&& PocketPaletteClient.onContainerKeyPressed(screen.getRawHoveredSlot(), event.getKeyEvent())) {
 			event.setCanceled(true);
 		}
 	}
 
 	private static void onContainerMouseClicked(ScreenEvent.MouseButtonPressed.Pre event) {
 		if (event.getScreen() instanceof AbstractContainerScreen<?> screen
-				&& PocketPaletteClient.onContainerMouseClicked(screen.getHoveredSlot(), event.getMouseButtonEvent())) {
+				&& PocketPaletteClient.onContainerMouseClicked(screen.getRawHoveredSlot(), event.getMouseButtonEvent())) {
 			event.setCanceled(true);
 		}
 	}

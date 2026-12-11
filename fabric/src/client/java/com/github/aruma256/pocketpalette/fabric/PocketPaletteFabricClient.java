@@ -12,7 +12,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.Slot;
 
 /** Fabric entry point: connects Fabric API events to {@link PocketPaletteClient}. Mixins cover the rest. */
 public class PocketPaletteFabricClient implements ClientModInitializer {
@@ -27,11 +29,16 @@ public class PocketPaletteFabricClient implements ClientModInitializer {
 				return;
 			}
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) ->
-					!PocketPaletteClient.onContainerMouseClicked(((AbstractContainerScreenAccessor) s).pocketpalette$getHoveredSlot(), event));
+					!PocketPaletteClient.onContainerMouseClicked(getHoveredSlot((AbstractContainerScreen<?>) s), event));
 		});
 
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> PocketPaletteClient.onJoinWorld());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> PocketPaletteCommand.register(dispatcher));
 	}
 
+	/** The slot under the mouse in a container screen, or null. */
+	public static Slot getHoveredSlot(AbstractContainerScreen<?> screen) {
+		SlotWidget widget = ((AbstractContainerScreenAccessor) screen).pocketpalette$getHoveredSlotWidget();
+		return widget != null ? widget.slot() : null;
+	}
 }

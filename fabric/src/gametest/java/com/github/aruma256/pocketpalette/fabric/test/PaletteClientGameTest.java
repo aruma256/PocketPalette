@@ -9,7 +9,7 @@ import com.github.aruma256.pocketpalette.client.gui.PaletteEditScreen;
 import com.github.aruma256.pocketpalette.client.palette.ItemPalette;
 import com.github.aruma256.pocketpalette.client.palette.ItemState;
 import com.github.aruma256.pocketpalette.client.palette.PaletteConfigManager;
-import com.github.aruma256.pocketpalette.fabric.mixin.AbstractContainerScreenAccessor;
+import com.github.aruma256.pocketpalette.fabric.PocketPaletteFabricClient;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -110,8 +111,7 @@ public class PaletteClientGameTest implements FabricClientGameTest {
                     cursor[1] = ((client.gui.screen().height - 166) / 2 + 92) * scale;
                 });
                 context.getInput().setCursorPos(cursor[0], cursor[1]);
-                context.waitFor(client -> ((AbstractContainerScreenAccessor) client.gui.screen())
-                        .pocketpalette$getHoveredSlot() == client.player.inventoryMenu.getSlot(9));
+                context.waitFor(client -> PocketPaletteFabricClient.getHoveredSlot((AbstractContainerScreen<?>) client.gui.screen()) == client.player.inventoryMenu.getSlot(9));
                 context.getInput().pressKey(binding);
                 context.waitFor(client -> client.gui.screen() instanceof PaletteEditScreen);
                 context.runOnClient(client -> {
@@ -133,8 +133,7 @@ public class PaletteClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> client.gui.setScreen(new InventoryScreen(client.player)));
         moveCursor(context, (context.computeOnClient(client -> client.gui.screen().width) - 176) / 2 + 16,
                 (context.computeOnClient(client -> client.gui.screen().height) - 166) / 2 + 92);
-        context.waitFor(client -> ((AbstractContainerScreenAccessor) client.gui.screen())
-                .pocketpalette$getHoveredSlot() == client.player.inventoryMenu.getSlot(9));
+        context.waitFor(client -> PocketPaletteFabricClient.getHoveredSlot((AbstractContainerScreen<?>) client.gui.screen()) == client.player.inventoryMenu.getSlot(9));
         context.getInput().pressKey(originalKey);
         context.waitFor(client -> client.gui.screen() instanceof PaletteEditScreen);
         int left = context.computeOnClient(client -> (client.gui.screen().width - 176) / 2);
@@ -240,7 +239,7 @@ public class PaletteClientGameTest implements FabricClientGameTest {
 
     private static void awaitHoveredItem(ClientGameTestContext context) {
         context.waitFor(client -> {
-            Slot slot = ((AbstractContainerScreenAccessor) client.gui.screen()).pocketpalette$getHoveredSlot();
+            Slot slot = PocketPaletteFabricClient.getHoveredSlot((AbstractContainerScreen<?>) client.gui.screen());
             return slot != null && slot.hasItem();
         });
     }
