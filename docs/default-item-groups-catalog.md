@@ -1,4 +1,4 @@
-# Default Item Groups カタログ（Minecraft 26.3）
+# Default Item Groups カタログ（Minecraft 26.4）
 
 PocketPalette が同梱する default config の全サイクルと、収録・並び順の設計方針。
 
@@ -74,6 +74,7 @@ JSON の再生成: `cd fabric && ./gradlew generateDefaultItemGroups`
 | C18 | 樹脂 | `resin_block, resin_bricks, resin_brick_slab, resin_brick_stairs, resin_brick_wall, chiseled_resin_bricks` | 6 |
 | C19 | 硫黄 | `sulfur, +slab/stairs/wall, chiseled_sulfur, polished_sulfur, +slab/stairs/wall, sulfur_bricks, +slab/stairs/wall` | 13 |
 | C20 | 辰砂 | `cinnabar, +slab/stairs/wall, chiseled_cinnabar, polished_cinnabar, +slab/stairs/wall, cinnabar_bricks, +slab/stairs/wall` | 13 |
+| C21 | 方解石 | `calcite, +slab/stairs/wall, calcite_pillar, polished_calcite, +slab/stairs/wall, polished_calcite_bricks, +slab/stairs/wall` | 13 |
 
 - C1・C10: 感圧板とボタンは素材別のサイクルに含める。B2 の木材と同様に、石製は C1、磨かれたブラックストーン製は C10 に収録する。
 - 壁のみ・階段のみ等の歯抜けはバニラの提供に従う（例: smooth 系に wall はない）。
@@ -99,8 +100,8 @@ JSON の再生成: `cd fabric && ./gradlew generateDefaultItemGroups`
 | D14 | ランタン | `lantern, soul_lantern` | 2 |
 | D15 | 焚き火 | `campfire, soul_campfire` | 2 |
 | D16 | フロッグライト | `ochre_froglight, verdant_froglight, pearlescent_froglight` | 3 |
-| D17 | 氷 | `ice, packed_ice, blue_ice` | 3 |
-| D18 | 雪 | `snow, snow_block` | 2 |
+| D17 | 氷 | `ice, packed_ice, chiseled_packed_ice, packed_ice_bricks, +slab/stairs/wall, blue_ice, brittle_ice` | 9 |
+| D18 | 雪 | `snow, snow_block, snow_bricks, +slab/stairs/wall` | 6 |
 | D19 | 砂・砂利 | `sand, red_sand, gravel` | 3 |
 | D20 | ネザー土壌 | `netherrack, nether_wart_block, warped_wart_block` | 3 |
 | D21 | ソウル系土壌 | `soul_sand, soul_soil` | 2 |
@@ -132,4 +133,5 @@ JSON の再生成: `cd fabric && ./gradlew generateDefaultItemGroups`
 - **武器・防具・ポーション・スポーンエッグ・音楽ディスク・スケルトンの頭等**: 対象外（道具・食料・レール系は E で採用）
 - **探検地図**: 用途と目的地が個々の地図に依存するため、26.3 で個別アイテムになった地図も不採用。
 - **サバイバル入手不可/非正規**: `petrified_oak_slab`, `infested_*`, `reinforced_deepslate`, `budding_amethyst`, `suspicious_sand/gravel`, `bedrock`, `spawner`, `trial_spawner`, `vault`, `command_block` 系, `barrier`, `light`, `structure_*`, `jigsaw`, `test_*`, `farmland`, `dirt_path`
-- **単品でサイクルにならないもの**: `dragon_egg`, `calcite`, `dripstone_block`, `magma_block`, `glowstone`, `sea_lantern`, `shroomlight`, `bone_block`, `hay_block` 等。光源や収納といった用途だけで異素材をまとめる建材サイクルは設けない。
+- **小物の装飾ブロック・投擲物**: `icicle`, `ice_crystal`, `ice_ball`。同種の `pointed_dripstone`, `*_amethyst_bud`, `snowball` も収録していない
+- **単品でサイクルにならないもの**: `dragon_egg`, `chiseled_soulshale`, `dripstone_block`, `magma_block`, `glowstone`, `sea_lantern`, `shroomlight`, `bone_block`, `hay_block` 等。光源や収納といった用途だけで異素材をまとめる建材サイクルは設けない。
